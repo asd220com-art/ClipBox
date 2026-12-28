@@ -8,14 +8,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o clipbox.zip
-      - run: echo "$KEY" | base64 -d > app/clipbox.p12
-        env:
-          KEY: ${{ secrets.KEYSTORE }}
-      - run: mkdir -p app/src/main/res/raw && curl -fL -o app/src/main/res/raw/ytdlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+      - name: Prepare key
+        run: |
+          echo "$KEY" | tr -d ' \r\n' | base64 -d > old.p12
+          keytool -importkeystore -noprompt -srckeystore old.p12 -srcstoretype pkcs12 -srcstorepass clipbox -destkeystore app/clipbox.jks -deststoretype jks -deststorepass clipbox -destkeypass clipbox
+          keytool -list -keystore app/clipbox.jks -storepass clipbox
+          sed -i 's/clipbox.p12/clipbox.jks/; s/"pkcs12"/"jks"/' app/build.gradle
+        env:
+          KEY: ${{ secrets.KEYSTORE }}
+      - run: mkdir -p app/src/main/res/raw && curl -fL -o app/src/main/res/raw/ytdlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
