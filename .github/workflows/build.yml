@@ -8,6 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o clipbox.zip
+      - run: sed -i 's/, "armeabi-v7a"//' app/build.gradle
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
