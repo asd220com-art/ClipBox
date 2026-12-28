@@ -9,6 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: unzip -o clipbox.zip
       - run: sed -i 's/, "armeabi-v7a"//' app/build.gradle
+      - run: mkdir -p app/src/main/res/raw && curl -fL -o app/src/main/res/raw/ytdlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
